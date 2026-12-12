@@ -6,11 +6,34 @@ local mim = {
 }
 
 -- Переменные промпта: в тексте промпта подставляются как {name}.
+-- Описываются как колонки — label, description, field_type, params — плюс default.
 mim.variables = {
-    catalog        = "продуктов",
-    currency       = "руб",
-    lang           = "ru",
-    min_confidence = 70
+    catalog = {
+        label = "Каталог",
+        description = "Что проверяем: каталог товаров, услуг и т. п.",
+        field_type = "TEXT",
+        default = "продуктов"
+    },
+    currency = {
+        label = "Валюта",
+        description = "Валюта цен в ответе",
+        field_type = "TEXT",
+        default = "руб"
+    },
+    lang = {
+        label = "Язык ответа",
+        description = "Язык, на котором модель пишет ответ",
+        field_type = "SELECT",
+        params = { options = { "ru", "en" } },
+        default = "ru"
+    },
+    min_confidence = {
+        label = "Порог уверенности",
+        description = "Ниже этого значения модель снижает confidence",
+        field_type = "NUMBER",
+        params = { min = 0, max = 100, step = 1 },
+        default = 70
+    }
 }
 
 -- field_type: TEXT — текст, NUMBER — число, SELECT — выбор из списка,
@@ -62,13 +85,13 @@ mim.columns = {
     }
 }
 
--- Фигурные скобки в тексте подставляются значениями из mim.variables при загрузке.
+-- Фигурные скобки в тексте подставляются значениями default из mim.variables.
 mim.prompt = ([[Проанализируй строку из каталога {catalog}.
 Проверь корректность названия, категории, цены в {currency}, описания и наличия.
 Категория должна быть одной из: Электроника, Продукты, Одежда, Прочее.
 Язык ответа: {lang}.
 Если уверенность ниже {min_confidence} — снизь confidence.
-Если находишь ошибки - предложи исправления.]]):gsub("{([%w_]+)}", mim.variables)
+Если находишь ошибки - предложи исправления]]):gsub("{([%w_]+)}", defaults(mim.variables))
 
 mim.entry = {
 {
