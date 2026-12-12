@@ -36,23 +36,13 @@ mim.variables = {
     }
 }
 
--- gsub не принимает таблицы в замене, поэтому для подстановки собираем плоскую
--- карту default-ов. Скалярная форма `name = "значение"` тоже поддерживается.
--- shortcut: json-переменные подставляются как есть (таблица) и уронят gsub;
--- когда понадобится json-параметр в промпте — сериализовать здесь.
-local function defaults(variables)
-    local out = {}
-    for name, var in pairs(variables) do
-        local value = var
-        if type(var) == "table" then
-            value = var.default
-        end
-        if type(value) == "boolean" then
-            value = tostring(value) -- gsub падает на boolean
-        end
-        out[name] = value
-    end
-    return out
+-- gsub не принимает таблицы в замене (invalid replacement value), поэтому
+-- подставляем функцией: берём default и приводим boolean к строке.
+-- shortcut: таблица в default (json-параметр) уронит gsub — сериализовать здесь.
+local var = function(name)
+    local v = mim.variables[name]
+    if type(v) == "table" then v = v.default end
+    return type(v) == "boolean" and tostring(v) or v
 end
 
 -- field_type: TEXT — текст, NUMBER — число, SELECT — выбор из списка,
@@ -110,7 +100,7 @@ mim.prompt = ([[Проанализируй строку из каталога {c
 Категория должна быть одной из: Электроника, Продукты, Одежда, Прочее.
 Язык ответа: {lang}.
 Если уверенность ниже {min_confidence} — снизь confidence.
-Если находишь ошибки - предложи исправления]]):gsub("{([%w_]+)}", defaults(mim.variables))
+Если находишь ошибки - предложи исправления]]):gsub("{([%w_]+)}", var)
 
 mim.entry = {
 {
