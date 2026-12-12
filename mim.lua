@@ -92,9 +92,8 @@ mim.prompt = ([[Проанализируй строку из каталога {c
 Язык ответа: {lang}.
 Если уверенность ниже {min_confidence} — снизь confidence.
 Если находишь ошибки - предложи исправления]]):gsub("{([%w_]+)}", function(name)
-    local value = mim.variables[name]
-    if type(value) == "table" then value = value.default end
-    return value ~= nil and tostring(value) or nil -- nil оставляет {name}
+    local v = mim.variables[name]
+    return v and v.default ~= nil and tostring(v.default) -- nil оставляет {name}
 end)
 
 mim.entry = {
