@@ -36,6 +36,25 @@ mim.variables = {
     }
 }
 
+-- gsub не принимает таблицы в замене, поэтому для подстановки собираем плоскую
+-- карту default-ов. Скалярная форма `name = "значение"` тоже поддерживается.
+-- shortcut: json-переменные подставляются как есть (таблица) и уронят gsub;
+-- когда понадобится json-параметр в промпте — сериализовать здесь.
+local function defaults(variables)
+    local out = {}
+    for name, var in pairs(variables) do
+        local value = var
+        if type(var) == "table" then
+            value = var.default
+        end
+        if type(value) == "boolean" then
+            value = tostring(value) -- gsub падает на boolean
+        end
+        out[name] = value
+    end
+    return out
+end
+
 -- field_type: TEXT — текст, NUMBER — число, SELECT — выбор из списка,
 -- BOOLEAN — чекбокс. Цвет, файл, ссылка — это тоже TEXT с params.
 -- Дополнительные параметры поля — всегда в одной таблице params:
