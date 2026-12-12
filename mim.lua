@@ -36,15 +36,6 @@ mim.variables = {
     }
 }
 
--- gsub не принимает таблицы в замене (invalid replacement value), поэтому
--- подставляем функцией: берём default и приводим boolean к строке.
--- shortcut: таблица в default (json-параметр) уронит gsub — сериализовать здесь.
-local var = function(name)
-    local v = mim.variables[name]
-    if type(v) == "table" then v = v.default end
-    return type(v) == "boolean" and tostring(v) or v
-end
-
 -- field_type: TEXT — текст, NUMBER — число, SELECT — выбор из списка,
 -- BOOLEAN — чекбокс. Цвет, файл, ссылка — это тоже TEXT с params.
 -- Дополнительные параметры поля — всегда в одной таблице params:
@@ -100,7 +91,11 @@ mim.prompt = ([[Проанализируй строку из каталога {c
 Категория должна быть одной из: Электроника, Продукты, Одежда, Прочее.
 Язык ответа: {lang}.
 Если уверенность ниже {min_confidence} — снизь confidence.
-Если находишь ошибки - предложи исправления]]):gsub("{([%w_]+)}", var)
+Если находишь ошибки - предложи исправления]]):gsub("{([%w_]+)}", function(name)
+    local value = mim.variables[name]
+    if type(value) == "table" then value = value.default end
+    return value ~= nil and tostring(value) or nil -- nil оставляет {name}
+end)
 
 mim.entry = {
 {
