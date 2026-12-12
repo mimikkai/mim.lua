@@ -91,10 +91,6 @@ mim.prompt = ([[Проанализируй строку из каталога {c
 Категория должна быть одной из: Электроника, Продукты, Одежда, Прочее.
 Язык ответа: {lang}.
 Если уверенность ниже {min_confidence} — снизь confidence.
-Если находишь ошибки - предложи исправления]]):gsub("{([%w_]+)}", function(name)
-    local v = mim.variables[name]
-    return v and v.default ~= nil and tostring(v.default) -- nil оставляет {name}
-end)
 
 mim.entry = {
 {
