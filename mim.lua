@@ -21,11 +21,11 @@ mim.variables = {
         default = "руб"
     },
     lang = {
-        label = "Язык ответа",
-        description = "Язык, на котором модель пишет ответ",
+        label = "Языки ответа",
+        description = "Языки, на которых модель пишет ответ",
         field_type = "SELECT",
-        params = { options = { "ru", "en" } },
-        default = "ru"
+        params = { options = { "ru", "en" }, multiple = true },
+        default = "ru, en"
     },
     min_confidence = {
         label = "Порог уверенности",
@@ -41,8 +41,10 @@ mim.variables = {
 -- Дополнительные параметры поля — всегда в одной таблице params:
 --   TEXT    → params = { editor = "single" | "markdown", max_length = 80 }
 --   NUMBER  → params = { min = 1, max = 100, step = 1 }
---   SELECT  → params = { options = { "…", "…" } }
+--   SELECT  → params = { options = { "…", "…" }, multiple = false }
 -- editor по умолчанию — "single": одно слово или несколько слов в строке.
+-- multiple по умолчанию выключен. default — всегда строка, в том числе для
+-- multiple: перечисление через запятую, "ru, en", и в промпт идёт как есть.
 mim.columns = {
     A = {
         label = "Название",
@@ -56,7 +58,7 @@ mim.columns = {
         label = "Категория",
         description = "Категория товара из фиксированного списка",
         field_type = "SELECT",
-        params = { options = { "Электроника", "Продукты", "Одежда", "Прочее" } },
+        params = { options = { "Электроника", "Продукты", "Одежда", "Прочее" }, multiple = false },
         is_required = true,
         read_only = false
     },
@@ -82,6 +84,14 @@ mim.columns = {
         field_type = "BOOLEAN",
         is_required = false,
         read_only = false
+    },
+    F = {
+        label = "Метки",
+        description = "Одна или несколько меток товара",
+        field_type = "SELECT",
+        params = { options = { "Скидка", "Новинка", "Хит" }, multiple = true },
+        is_required = false,
+        read_only = false
     }
 }
 
@@ -89,7 +99,7 @@ mim.columns = {
 mim.prompt = ([[Проанализируй строку из каталога {catalog}.
 Проверь корректность названия, категории, цены в {currency}, описания и наличия.
 Категория должна быть одной из: Электроника, Продукты, Одежда, Прочее.
-Язык ответа: {lang}.
+Языки ответа: {lang}.
 Если уверенность ниже {min_confidence} — снизь confidence.
 Если находишь ошибки - предложи исправления]]):gsub("{([%w_]+)}", function(name) local v = mim.variables[name]; return v and v.default ~= nil and tostring(v.default) end)
 
@@ -102,7 +112,8 @@ D = [[15.6" экран, 16 ГБ ОЗУ, 512 ГБ SSD.
 
 - подходит для офиса и учёбы
 - гарантия 2 года]],
-E = true
+E = true,
+F = "Новинка, Хит"
 },
 {
 A = "Кофе молотый Jacobs Monarch 250г",
@@ -111,7 +122,8 @@ C = 349,
 D = [[Средняя обжарка, вакуумная упаковка.
 
 **Подходит** для турки и френч-пресса.]],
-E = true
+E = true,
+F = "Скидка"
 },
 {
 A = "Футболка хлопковая белая M",
