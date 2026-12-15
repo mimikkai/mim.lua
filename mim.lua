@@ -48,9 +48,10 @@ mim.variables = {
 -- default у колонки — значение, которым поле предзаполняется в форме добавления
 -- записи; тип значения как в mim.entry: TEXT/SELECT — строка (у multiple через
 -- запятую), NUMBER — число, BOOLEAN — true/false. Без default поле пустое.
--- Кто пишет колонку: read_only = true — агент (пользователю поле закрыто);
--- user_only = true — только пользователь, агент её не перезаписывает. Оба
--- false — писать может любой. Оба true — писать некому, это ошибка.
+-- Кто пишет колонку: user_only = true — только пользователь, агент её не
+-- перезаписывает; false — писать может и человек, и агент.
+-- read_only — deprecated: старые mim.lua его ещё содержат, новые не пишут,
+-- значение игнорируется.
 mim.columns = {
     A = {
         label = "Название",
@@ -59,7 +60,6 @@ mim.columns = {
         params = { editor = "single", max_length = 200 },
         default = "Ноутбук ASUS VivoBook 15",
         is_required = true,
-        read_only = false,
         user_only = true
     },
     B = {
@@ -69,7 +69,6 @@ mim.columns = {
         params = { options = { "Электроника", "Продукты", "Одежда", "Прочее" }, multiple = false },
         default = "Электроника",
         is_required = true,
-        read_only = false,
         user_only = true
     },
     C = {
@@ -79,7 +78,6 @@ mim.columns = {
         params = { min = 1, max = 1000000, step = 1 },
         default = 45990,
         is_required = true,
-        read_only = false,
         user_only = true
     },
     D = {
@@ -88,7 +86,6 @@ mim.columns = {
         field_type = "TEXT",
         params = { editor = "markdown" },
         is_required = false,
-        read_only = false,
         user_only = false
     },
     E = {
@@ -97,7 +94,6 @@ mim.columns = {
         field_type = "BOOLEAN",
         default = true,
         is_required = false,
-        read_only = false,
         user_only = false
     },
     F = {
@@ -107,7 +103,6 @@ mim.columns = {
         params = { options = { "Скидка", "Новинка", "Хит" }, multiple = true },
         default = "Новинка",
         is_required = false,
-        read_only = false,
         user_only = false
     }
 }
