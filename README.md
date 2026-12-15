@@ -48,12 +48,16 @@ mim.variables = {
 -- editor по умолчанию — "single": одно слово или несколько слов в строке.
 -- multiple по умолчанию выключен. default — всегда строка, в том числе для
 -- multiple: перечисление через запятую, "ru, en", и в промпт идёт как есть.
+-- default у колонки — значение, которым поле предзаполняется в форме добавления
+-- записи; тип значения как в mim.entry: TEXT/SELECT — строка (у multiple через
+-- запятую), NUMBER — число, BOOLEAN — true/false. Без default поле пустое.
 mim.columns = {
     A = {
         label = "Название",
         description = "Наименование товара",
         field_type = "TEXT",
         params = { editor = "single", max_length = 200 },
+        default = "Ноутбук ASUS VivoBook 15",
         is_required = true,
         read_only = false
     },
@@ -62,6 +66,7 @@ mim.columns = {
         description = "Категория товара из фиксированного списка",
         field_type = "SELECT",
         params = { options = { "Электроника", "Продукты", "Одежда", "Прочее" }, multiple = false },
+        default = "Электроника",
         is_required = true,
         read_only = false
     },
@@ -70,6 +75,7 @@ mim.columns = {
         description = "Цена товара в рублях",
         field_type = "NUMBER",
         params = { min = 1, max = 1000000, step = 1 },
+        default = 45990,
         is_required = true,
         read_only = false
     },
@@ -85,6 +91,7 @@ mim.columns = {
         label = "В наличии",
         description = "Товар есть на складе",
         field_type = "BOOLEAN",
+        default = true,
         is_required = false,
         read_only = false
     },
@@ -93,6 +100,7 @@ mim.columns = {
         description = "Одна или несколько меток товара",
         field_type = "SELECT",
         params = { options = { "Скидка", "Новинка", "Хит" }, multiple = true },
+        default = "Новинка",
         is_required = false,
         read_only = false
     }
